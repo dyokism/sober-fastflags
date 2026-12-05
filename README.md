@@ -1,97 +1,69 @@
 <h1 align="center">Roblox FastFlags guide for Sober</h1>
-<p align="center">Verified, safe, and allowlisted FastFlags for the Sober client on Linux.</p>
+<p align="center">Working, allowlisted FastFlags and configuration tips for Sober on Linux.</p>
 
-<p align="center">
-  <b>Translations:</b>
-  <a href="README.md">English</a> |
-  <a href="README.es.md">Español</a> |
-  <a href="README.zh.md">简体中文</a> |
-  <a href="README.ru.md">Русский</a> |
-  <a href="README.id.md">Bahasa Indonesia</a> |
-  <a href="README.pt.md">Português</a>
-</p>
+## Contents
 
-## Table of contents
-
-- [What is Sober?](#what-is-sober)
+- [Quick start](#quick-start)
 - [What are FastFlags?](#what-are-fastflags)
-- [Confirmed active FFlags](#confirmed-active-fflags)
+- [Built-in Sober options vs. FastFlags](#built-in-sober-options-vs-fastflags)
+- [Ready-to-use presets](#ready-to-use-presets)
+  - [Low-end / VRAM crash fix](#low-end--vram-crash-fix)
+  - [Balanced / mid-range](#balanced--mid-range)
+  - [Maximum graphics fidelity](#maximum-graphics-fidelity)
+- [Allowlisted FastFlags for Sober](#allowlisted-fastflags-for-sober)
   - [Rendering and performance](#rendering-and-performance)
-  - [Stability and VRAM](#stability-and-vram)
-  - [UI and environment](#ui-and-environment)
-- [Configuration presets](#configuration-presets)
-  - [Preset 1: Low-end / VRAM crash fix](#preset-1-low-end--vram-crash-fix)
-  - [Preset 2: Balanced / mid-range](#preset-2-balanced--mid-range)
-  - [Preset 3: Maximum graphics fidelity](#preset-3-maximum-graphics-fidelity)
-- [Detailed technical topics](#detailed-technical-topics)
-- [Uncapping framerates](#uncapping-framerates)
-- [Security and anti-cheat risks](#security-and-anti-cheat-risks)
-- [Deprecated FFlags](#deprecated-fflags)
-- [Disclaimer and sources](#disclaimer-and-sources)
+  - [Textures and VRAM](#textures-and-vram)
+  - [UI and motion](#ui-and-motion)
+  - [Windows-only flags (ignored or irrelevant on Sober)](#windows-only-flags-ignored-or-irrelevant-on-sober)
+- [Uncapping your framerate](#uncapping-your-framerate)
+- [Tips and extras](#tips-and-extras)
+- [Troubleshooting](#troubleshooting)
+- [Safety and anti-cheat](#safety-and-anti-cheat)
+- [Removed and blocked flags](#removed-and-blocked-flags)
+- [Sources](#sources)
 
-## What is Sober?
+## Quick start
 
-[Sober](https://sober.vinegarhq.org/) is a compatibility layer that runs the Roblox Android application (APK) natively on Linux desktops. It is distributed as a Flatpak (`org.vinegarhq.Sober`) and uses Vulkan as its primary rendering backend, with OpenGL as a fallback. Configuration is managed through `~/.var/app/org.vinegarhq.Sober/config/sober/config.json`. You can also open the settings menu graphically using the command `flatpak run org.vinegarhq.Sober config` or by right-clicking Sober in your application menu and selecting **Settings**.
+[Sober](https://sober.vinegarhq.org/) runs the Roblox Android app natively on Linux via Flatpak (`org.vinegarhq.Sober`). It uses Vulkan by default, with OpenGL available as a fallback.
 
-## What are FastFlags?
+For general settings, use Sober's built-in menu: right-click Sober in your app launcher and pick **Settings**, or run `flatpak run org.vinegarhq.Sober config` in a terminal.
 
-FastFlags (FFlags) are internal Roblox engine variables that control rendering, UI, stability, and other settings. Since September 29, 2025, Roblox enforces a strict allowlist: only a small subset of flags can be overridden locally via configuration files. Any flag not on the allowlist is ignored by the client.
+FastFlags themselves live in:
 
-> [!IMPORTANT]
-> This guide only covers flags confirmed to be on the current allowlist. Flags from older community guides may no longer work.
-
-## Confirmed active FFlags
-
-### Rendering and performance
-
-These flags control geometry detail, anti-aliasing, lighting, and grass rendering distance.
-
-| Flag Name | Type | Value Range | What It Does |
-| :--- | :--- | :--- | :--- |
-| `DFIntCSGLevelOfDetailSwitchingDistance` | int | `0` - `1000` | Master LOD culling distance for CSG models. Lower = better FPS. |
-| `DFIntCSGLevelOfDetailSwitchingDistanceL12` | int | `0` - `1000` | LOD distance for Graphics Quality 1 to 2. |
-| `DFIntCSGLevelOfDetailSwitchingDistanceL23` | int | `0` - `1000` | LOD distance for Graphics Quality 2 to 3. |
-| `DFIntCSGLevelOfDetailSwitchingDistanceL34` | int | `0` - `1000` | LOD distance for Graphics Quality 3 to 4. |
-| `FIntDebugForceMSAASamples` | int | `1`, `2`, `4` | Forces MSAA anti-aliasing (smoother edges, costs GPU). |
-| `DFIntDebugFRMQualityLevelOverride` | int | `0` - `21` | Overrides the graphics level slider (goes beyond default 1 to 10). |
-| `FIntFRMMaxGrassDistance` | int | `0` - `1000` | Max render distance for terrain grass. Set to `0` to disable grass. |
-| `FIntFRMMinGrassDistance` | int | `0` - `1000` | Min distance where grass starts rendering. |
-| `DFFlagDebugPauseVoxelizer` | bool | `true` / `false` | Disables voxel lighting. |
-| `FFlagDebugSkyGray` | bool | `true` / `false` | Overrides skybox color to gray and removes atmospheric stars. |
-| `FFlagDebugGraphicsPreferVulkan` | bool | `true` / `false` | Prefers Vulkan for rendering. |
-| `FFlagDebugGraphicsPreferOpenGL` | bool | `true` / `false` | Prefers OpenGL for rendering. |
-
-### Stability and VRAM
-
-These flags help prevent out-of-memory crashes, especially on GPUs with limited VRAM.
-
-| Flag Name | Type | Value Range | What It Does |
-| :--- | :--- | :--- | :--- |
-| `DFFlagTextureQualityOverrideEnabled` | bool | `true` / `false` | Enables manual control over texture resolution. |
-| `DFIntTextureQualityOverride` | int | `0` - `3` | Sets texture quality (0 = lowest, 3 = max). |
-
-> [!WARNING]
-> Setting `DFIntTextureQualityOverride` to `3` on GPUs with 4 GB VRAM or less often causes an instant `RBXCRASH: OutOfMemory` crash. Use `2` or `1` for stability.
-
-### UI and environment
-
-Minor flags that affect visual comfort and interface behavior.
-
-| Flag Name | Type | Value Range | What It Does |
-| :--- | :--- | :--- | :--- |
-| `FIntGrassMovementReducedMotionFactor` | bool | `true` / `false` | Reduces motion for grass animations. *(Note: Uses `FInt` name prefix but expects boolean `true`/`false`).* |
-
-## Configuration presets
-
-Copy one of the presets below and paste it into your Sober configuration file:
-
-```
+```text
 ~/.var/app/org.vinegarhq.Sober/config/sober/config.json
 ```
 
-### Preset 1: Low-end / VRAM crash fix
+To apply a preset:
 
-For GPUs with less than 4 GB VRAM, integrated graphics, or systems experiencing `OutOfMemory` crashes.
+1. Close Sober completely.
+2. Open `config.json` in a text editor and paste the `"fflags"` block (or merge the options you want into your existing file).
+3. Save and launch Sober.
+
+> [!WARNING]
+> Invalid JSON in `config.json` will stop Sober from launching. If that happens, delete `config.json` and Sober will generate a clean default file on the next launch.
+
+## What are FastFlags?
+
+FastFlags (FFlags) are internal Roblox engine variables. Since September 29, 2025, Roblox enforces a strict allowlist on the Player client: only 18 flags can be set locally, and anything else is silently ignored.
+
+## Built-in Sober options vs. FastFlags
+
+Before adding FastFlags, check whether Sober's own `config.json` options already cover what you want. Sober's maintainers recommend preferring built-in settings over `fflags` whenever possible:
+
+- `graphics_optimization_mode`: `"balanced"` (default), `"quality"` (desktop-like visuals), or `"performance"` (lower LOD and texture quality for better FPS without manual FFlags).
+- `use_opengl`: `false` by default. Set to `true` (or toggle **Force Legacy Rendering** in Settings) if Vulkan crashes or glitches on your GPU.
+- `enable_gamemode`: `true` by default. Uses Linux GameMode for better frame pacing.
+- `enable_hidpi`: `false` by default. Enable this on 4K or high-DPI laptop screens if the UI looks tiny.
+- `close_on_leave`: `true` by default. Closes Sober automatically when you leave an experience.
+
+## Ready-to-use presets
+
+Paste any preset below into `~/.var/app/org.vinegarhq.Sober/config/sober/config.json` (or merge the `"fflags"` section into your existing config).
+
+### Low-end / VRAM crash fix
+
+Built for GPUs with 4 GB VRAM or less, integrated graphics, or systems hitting `RBXCRASH: OutOfMemory` crashes.
 
 ```json
 {
@@ -109,9 +81,9 @@ For GPUs with less than 4 GB VRAM, integrated graphics, or systems experiencing 
 }
 ```
 
-### Preset 2: Balanced / mid-range
+### Balanced / mid-range
 
-For mid-tier GPUs (GTX 1650, RX 580 class) with 4 to 6 GB VRAM. Good balance between visuals and performance.
+A good fit for 4–6 GB VRAM cards (GTX 1650, RX 580 class). Keeps textures crisp without blowing past VRAM limits and adds light 2x MSAA.
 
 ```json
 {
@@ -130,9 +102,9 @@ For mid-tier GPUs (GTX 1650, RX 580 class) with 4 to 6 GB VRAM. Good balance bet
 }
 ```
 
-### Preset 3: Maximum graphics fidelity
+### Maximum graphics fidelity
 
-For high-end systems with 8 GB+ VRAM. Forces maximum detail, anti-aliasing, and texture quality.
+For systems with 8 GB+ VRAM. Pushes textures, geometry detail, MSAA, and render quality to their highest supported values.
 
 ```json
 {
@@ -149,52 +121,80 @@ For high-end systems with 8 GB+ VRAM. Forces maximum detail, anti-aliasing, and 
 ```
 
 > [!TIP]
-> You can mix and match flags between presets. For example, use the Balanced LOD distances with Maximum texture quality if your GPU has enough VRAM but struggles with geometry.
+> You can mix flags between presets. If your GPU has plenty of VRAM but your CPU struggles with dense maps, keep `DFIntTextureQualityOverride` at `3` and use the lower CSG LOD distances from the Balanced preset.
 
-## Detailed technical topics
+## Allowlisted FastFlags for Sober
+
+These are the 18 flags currently permitted in Roblox's allowlist, grouped by how they behave on Sober.
+
+### Rendering and performance
+
+| Flag Name | Type | Accepted Values | What It Does |
+| :--- | :--- | :--- | :--- |
+| `DFIntCSGLevelOfDetailSwitchingDistance` | int | `0` - `1000` | Master distance (in studs) where CSG models switch to simpler geometry. Lower = higher FPS. |
+| `DFIntCSGLevelOfDetailSwitchingDistanceL12` | int | `0` - `1000` | CSG detail switching distance at graphics quality 1–2. |
+| `DFIntCSGLevelOfDetailSwitchingDistanceL23` | int | `0` - `1000` | CSG detail switching distance at graphics quality 2–3. |
+| `DFIntCSGLevelOfDetailSwitchingDistanceL34` | int | `0` - `1000` | CSG detail switching distance at graphics quality 3–4. |
+| `DFIntDebugFRMQualityLevelOverride` | int | `0` - `21` | Locks graphics quality and render distance to a fixed level (`0` disables it). Disables the in-game slider. |
+| `FIntDebugForceMSAASamples` | int | `1`, `2`, `4` | Forces MSAA anti-aliasing samples for smoother edges at a GPU cost. |
+| `FIntFRMMaxGrassDistance` | int | `0` - `1000` | Maximum render distance for terrain grass. Set to `0` to disable grass. |
+| `FIntFRMMinGrassDistance` | int | `0` - `1000` | Minimum distance where terrain grass starts rendering. |
+| `DFFlagDebugPauseVoxelizer` | bool | `true` / `false` | Turns off voxel lighting updates. |
+| `FFlagDebugSkyGray` | bool | `true` / `false` | Replaces the skybox with flat gray and removes stars. |
+| `FFlagDebugGraphicsPreferVulkan` | bool | `true` / `false` | Prefers Vulkan for rendering (Sober already defaults to Vulkan). |
+| `FFlagDebugGraphicsPreferOpenGL` | bool | `true` / `false` | Prefers OpenGL for rendering. Using `"use_opengl": true` in `config.json` is preferred. |
+
+### Textures and VRAM
+
+| Flag Name | Type | Accepted Values | What It Does |
+| :--- | :--- | :--- | :--- |
+| `DFFlagTextureQualityOverrideEnabled` | bool | `true` / `false` | Lets `DFIntTextureQualityOverride` control texture resolution. |
+| `DFIntTextureQualityOverride` | int | `0` - `3` | Sets texture quality (`0` = lowest, `3` = max). |
+
+> [!WARNING]
+> Setting `DFIntTextureQualityOverride` to `3` on GPUs with 4 GB VRAM or less often causes an instant `RBXCRASH: OutOfMemory` crash on Linux, especially on proprietary NVIDIA drivers. Use `2` or `1` for stability.
+
+### UI and motion
+
+| Flag Name | Type | Accepted Values | What It Does |
+| :--- | :--- | :--- | :--- |
+| `FIntGrassMovementReducedMotionFactor` | bool | `true` / `false` | Reduces grass sway animation. Sober's docs list `true`/`false` despite the `FInt` prefix. |
+
+### Windows-only flags (ignored or irrelevant on Sober)
+
+These three flags are on Roblox's global allowlist, but they don't apply to Sober's Android-on-Linux runtime:
+
+- `FFlagHandleAltEnterFullscreenManually`
+- `DFFlagDisableDPIScale`
+- `FFlagDebugGraphicsPreferD3D11`
+
+## Uncapping your framerate
+
+`DFIntTaskSchedulerTargetFps` was removed from the allowlist. Change your FPS cap in Roblox's XML settings file instead:
+
+1. Launch any experience in Sober once so the file exists, then close Sober completely.
+2. Open `~/.var/app/org.vinegarhq.Sober/data/sober/appData/GlobalBasicSettings_13.xml`.
+3. Find `<int name="FramerateCap">60</int>`.
+4. Change `60` to your target framerate (`144`, `240`, etc.) or `0` to uncap it.
+5. Save the file and relaunch Sober.
+
+> [!NOTE]
+> Always close Sober before editing `GlobalBasicSettings_13.xml`, because the client overwrites it on exit.
+
+## Tips and extras
 
 <details>
-<summary><strong>Level of detail (LOD) and geometry scaling</strong></summary>
+<summary><strong>Custom textures and cursors (asset_overlay)</strong></summary>
 
-Roblox maps often use complex Constructive Solid Geometry (CSG) unions. Rendering these at far distances puts heavy load on both CPU and GPU.
+You can replace game assets like mouse cursors by placing files inside:
 
-By lowering `DFIntCSGLevelOfDetailSwitchingDistance` (e.g., to `150`), you force the game to swap complex models for low-polygon versions closer to the camera. This increases framerates without changing physical collision hitboxes: objects still behave the same, but look simpler from far away.
-
-The tiered variants (`L12`, `L23`, `L34`) let you fine-tune this per graphics quality level, so lower quality settings cull more aggressively.
-
-</details>
-
-<details>
-<summary><strong>VRAM allocation and out-of-memory (OOM) crashes</strong></summary>
-
-Sober runs the Roblox Android binary inside a Linux Flatpak environment. The Android binary assumes a shared mobile memory model, which differs from how desktop Linux GPU drivers handle VRAM.
-
-When the engine requests maximum quality textures, it can quickly exhaust dedicated GPU VRAM. On Windows desktop, drivers spill excess data into system RAM. On Linux (especially with proprietary NVIDIA drivers), this fallback does not work reliably, causing an instant `RBXCRASH: OutOfMemory` crash.
-
-To fix this, set `DFFlagTextureQualityOverrideEnabled` to `true` and `DFIntTextureQualityOverride` to `2` (medium) or `1` (low). This forces the engine to request smaller textures from the server, keeping VRAM usage within safe limits.
-
-</details>
-
-<details>
-<summary><strong>Graphics APIs: Vulkan vs. OpenGL</strong></summary>
-
-Graphics API selection can be configured via `config.json` or FFlags (`FFlagDebugGraphicsPreferVulkan` / `FFlagDebugGraphicsPreferOpenGL`).
-
-- By default, Sober uses Vulkan for optimal performance.
-- If you experience graphic artifacts, black screens, or startup crashes (common on older GPUs or hybrid laptop setups), Vinegar documentation recommends running `flatpak run org.vinegarhq.Sober config` in your terminal and selecting **Force Legacy Rendering** (or setting `"use_opengl": true` in `config.json`).
-
-</details>
-
-<details>
-<summary><strong>Asset overlay (custom textures and cursors)</strong></summary>
-
-Sober allows replacing game assets via the `asset_overlay` directory located at:
-`~/.var/app/org.vinegarhq.Sober/data/sober/asset_overlay`
-
-Files placed here take priority over standard Roblox assets upon restarting the app. The directory structure mirrors `packages/*/com.roblox.client/base.apk/assets`.
-
-Example for custom mouse cursors:
+```text
+~/.var/app/org.vinegarhq.Sober/data/sober/asset_overlay
 ```
+
+Mirror the folder layout from `packages/*/com.roblox.client/base.apk/assets`. For custom mouse cursors:
+
+```text
 ~/.var/app/org.vinegarhq.Sober/data/sober/asset_overlay
 └── content
     └── textures
@@ -204,66 +204,59 @@ Example for custom mouse cursors:
                 ├── ArrowFarCursor.png
                 └── IBeamCursor.png
 ```
-To revert changes, clear the files from `asset_overlay`.
+
+Delete the files inside `asset_overlay` and restart Sober to revert.
 
 </details>
 
 <details>
-<summary><strong>Fullscreen (F11) and exit controls</strong></summary>
+<summary><strong>Fullscreen (F11)</strong></summary>
 
-The in-game fullscreen toggle in Roblox does not function on mobile Android builds. On Sober, press `F11` to enter or exit fullscreen mode. Sober remembers the fullscreen state across launches.
-
-To close the app automatically upon leaving an experience, add `"close_on_leave": true` to your `config.json`.
+The in-game fullscreen toggle doesn't work on Android builds. Press `F11` to toggle fullscreen in Sober; it remembers your preference across launches.
 
 </details>
 
-## Uncapping framerates
+<details>
+<summary><strong>Newer Mesa drivers (AMD / Intel GPUs)</strong></summary>
 
-The `DFIntTaskSchedulerTargetFps` FastFlag no longer works because Roblox removed it from the allowlist. To change your framerate cap, edit the XML settings file directly.
+If you're on a brand-new AMD or Intel GPU and Flathub's stable Mesa runtime lags behind, Vinegar's docs cover installing `org.freedesktop.Platform.GL.mesa-git` from `flathub-beta`. Keep in mind it's an unstable testing branch and doesn't apply to proprietary NVIDIA drivers. See the [Sober Tips & Tricks page](https://vinegarhq.org/Sober/Configuration/TipsAndTricks.html) for the exact commands.
 
-### Steps:
+</details>
 
-1. Launch any Roblox experience on Sober to generate the config files.
-2. Close the client completely.
-3. Navigate to `~/.var/app/org.vinegarhq.Sober/data/sober/appData/`.
-4. Open `GlobalBasicSettings_13.xml` in a text editor.
-5. Find the line: `<int name="FramerateCap">60</int>`
-6. Change `60` to your target framerate (e.g., `144`, `240`) or `0` to uncap.
-7. Save, close, and relaunch Roblox.
+## Troubleshooting
 
-> [!NOTE]
-> Close Roblox before editing this file. The client overwrites this file on exit, so any changes made while the game is running will be lost.
+- **`RBXCRASH: OutOfMemory` crashes:** Sober runs Roblox's Android binary inside Flatpak, which expects mobile shared memory. On desktop Linux GPUs with 4 GB VRAM or less, max textures can exhaust VRAM immediately. Set `DFIntTextureQualityOverride` to `2` or `1` (with `DFFlagTextureQualityOverrideEnabled: true`), or set `"use_opengl": true` in `config.json`.
+- **Sober won't start after editing `config.json`:** You likely have a JSON syntax error (like a trailing comma). Delete `~/.var/app/org.vinegarhq.Sober/config/sober/config.json` and launch Sober again to regenerate a clean config.
+- **Sober refuses to launch ("already running"):** Kill any lingering background process with `flatpak kill org.vinegarhq.Sober`.
+- **In-game graphics slider is stuck:** Remove `DFIntDebugFRMQualityLevelOverride` from your `fflags` block, or set it to `0`.
+- **Checking logs:** Run `flatpak run org.vinegarhq.Sober` in a terminal or inspect `~/.var/app/org.vinegarhq.Sober/data/sober/sober_logs/`.
 
-## Security and anti-cheat risks
+## Safety and anti-cheat
 
-Roblox uses the Hyperion (Byfron) anti-cheat system. Configuring allowlisted FFlags in `config.json` is safe. Attempting to bypass the allowlist is not.
+Using allowlisted FastFlags in `config.json` is safe. Trying to bypass the allowlist carries a real ban risk under Hyperion (Byfron):
 
-> [!CAUTION]
-> The following actions carry a high risk of permanent account or hardware bans. Do not attempt them.
+- **Don't tamper with `IxpSettings.json`:** Editing or marking cache files read-only triggers anti-tamper checks.
+- **Don't use memory editors or bypass tools:** Forcing disallowed flags into memory is detected as exploiting.
 
-- **Cache file manipulation (`IxpSettings.json`):** Injecting unauthorized flags into cache files and setting them to read-only is detected as tampering by Hyperion.
-- **Memory editing:** Using tools to force-load disallowed flags (such as physics timestep manipulation via `DFIntTimestepArbiterThresholdCFLThou` or texture bypasses for wallhacks) triggers automated bans.
-- **Allowlist bypass programs:** Programs or launch arguments designed to circumvent the FFlag filter are classified as exploits.
+## Removed and blocked flags
 
-## Deprecated FFlags
-
-These flags were popular in older guides, but Roblox removed them from the allowlist. Adding them to `config.json` has no effect because the client ignores them.
+These flags show up in older guides, but Roblox removed them from the allowlist and Sober ignores them:
 
 | Flag | Why It's Deprecated |
 | :--- | :--- |
-| `DFIntTaskSchedulerTargetFps` | Replaced by editing `GlobalBasicSettings_13.xml`. |
+| `DFIntTaskSchedulerTargetFps` | Removed. Edit `GlobalBasicSettings_13.xml` instead. |
 | `FFlagTaskSchedulerLimitTargetFpsTo2402` | Removed from the allowlist. |
 | `DFIntConnectionMTUSize` | Network tuning flags are blocked. |
-| `FFlagDebugDisableTelemetryEphemeralCounter` | Telemetry suppression is blocked. |
+| `FFlagDebugDisableTelemetryEphemeralCounter` | Telemetry flags are blocked. |
 | `FFlagAdServiceEnabled` | Ad service toggling is blocked. |
-| `FFlagMovePrerender` | Thread manipulation flags are blocked. |
-| `DFIntDebugDynamicRenderKiloPixels` | Render resolution scaling was vetoed by Roblox engineering. |
+| `FFlagMovePrerender` | Threading flags are blocked. |
+| `DFIntDebugDynamicRenderKiloPixels` | Render resolution scaling is blocked. |
 
-## Disclaimer and sources
+## Sources
 
-> [!NOTE]
-> Roblox Corporation maintains the FFlag allowlist, which may change with future client updates. This guide is accurate as of **July 2026**. Always verify against official sources before deploying configurations.
+Verified against live client data and official documentation as of **December 2026**:
 
-**Official sources:**
-- [Allowlist for local client configuration via Fast Flags on the Roblox DevForum](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569)
-- [Sober Configuration Tips & Tricks from Vinegar Documentation](https://vinegarhq.org/Sober/Configuration/TipsAndTricks.html)
+- [Roblox DevForum: Allowlist for local client configuration via Fast Flags](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569)
+- [VinegarHQ Sober Configuration Reference](https://vinegarhq.org/Sober/Configuration/index.html)
+- [VinegarHQ Sober Tips & Tricks](https://vinegarhq.org/Sober/Configuration/TipsAndTricks.html)
+- [MaximumADHD Roblox-FFlag-Tracker](https://github.com/MaximumADHD/Roblox-FFlag-Tracker)
