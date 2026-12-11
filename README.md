@@ -45,7 +45,7 @@ To apply a preset:
 
 ## What are FastFlags?
 
-FastFlags (FFlags) are internal Roblox engine variables. Since September 29, 2025, Roblox enforces a strict allowlist on the Player client: only 18 flags can be set locally, and anything else is silently ignored.
+FastFlags (FFlags) are internal Roblox engine variables. Since September 29, 2025, Roblox has locked the Player client to an 18-flag allowlist. Everything else is silently ignored.
 
 ## Built-in Sober options vs. FastFlags
 
@@ -63,7 +63,7 @@ Paste any preset below into `~/.var/app/org.vinegarhq.Sober/config/sober/config.
 
 ### Low-end / VRAM crash fix
 
-Built for GPUs with 4 GB VRAM or less, integrated graphics, or systems hitting `RBXCRASH: OutOfMemory` crashes.
+Use this on GPUs with 4 GB VRAM or less, integrated graphics, or systems hitting `RBXCRASH: OutOfMemory` crashes.
 
 ```json
 {
@@ -76,14 +76,14 @@ Built for GPUs with 4 GB VRAM or less, integrated graphics, or systems hitting `
     "DFIntCSGLevelOfDetailSwitchingDistanceL23": 100,
     "DFIntCSGLevelOfDetailSwitchingDistanceL34": 150,
     "FIntFRMMaxGrassDistance": 0,
-    "FIntGrassMovementReducedMotionFactor": true
+    "FIntGrassMovementReducedMotionFactor": 0
   }
 }
 ```
 
 ### Balanced / mid-range
 
-A good fit for 4–6 GB VRAM cards (GTX 1650, RX 580 class). Keeps textures crisp without blowing past VRAM limits and adds light 2x MSAA.
+This fits 4-6 GB VRAM cards (GTX 1650, RX 580 class). It keeps textures crisp without blowing past VRAM limits and turns on light 2x MSAA.
 
 ```json
 {
@@ -97,14 +97,14 @@ A good fit for 4–6 GB VRAM cards (GTX 1650, RX 580 class). Keeps textures cris
     "DFIntCSGLevelOfDetailSwitchingDistanceL34": 500,
     "FIntDebugForceMSAASamples": 2,
     "FIntFRMMaxGrassDistance": 200,
-    "FIntGrassMovementReducedMotionFactor": true
+    "FIntGrassMovementReducedMotionFactor": 50
   }
 }
 ```
 
 ### Maximum graphics fidelity
 
-For systems with 8 GB+ VRAM. Pushes textures, geometry detail, MSAA, and render quality to their highest supported values.
+Use this on systems with 8 GB+ VRAM. It pushes textures, geometry detail, MSAA, and render quality to the top of what the allowlist supports.
 
 ```json
 {
@@ -129,12 +129,12 @@ These are the 18 flags currently permitted in Roblox's allowlist, grouped by how
 
 ### Rendering and performance
 
-| Flag Name | Type | Accepted Values | What It Does |
+| Flag name | Type | Accepted values | What it does |
 | :--- | :--- | :--- | :--- |
 | `DFIntCSGLevelOfDetailSwitchingDistance` | int | `0` - `1000` | Master distance (in studs) where CSG models switch to simpler geometry. Lower = higher FPS. |
-| `DFIntCSGLevelOfDetailSwitchingDistanceL12` | int | `0` - `1000` | CSG detail switching distance at graphics quality 1–2. |
-| `DFIntCSGLevelOfDetailSwitchingDistanceL23` | int | `0` - `1000` | CSG detail switching distance at graphics quality 2–3. |
-| `DFIntCSGLevelOfDetailSwitchingDistanceL34` | int | `0` - `1000` | CSG detail switching distance at graphics quality 3–4. |
+| `DFIntCSGLevelOfDetailSwitchingDistanceL12` | int | `0` - `1000` | CSG detail switching distance at graphics quality 1-2. |
+| `DFIntCSGLevelOfDetailSwitchingDistanceL23` | int | `0` - `1000` | CSG detail switching distance at graphics quality 2-3. |
+| `DFIntCSGLevelOfDetailSwitchingDistanceL34` | int | `0` - `1000` | CSG detail switching distance at graphics quality 3-4. |
 | `DFIntDebugFRMQualityLevelOverride` | int | `0` - `21` | Locks graphics quality and render distance to a fixed level (`0` disables it). Disables the in-game slider. |
 | `FIntDebugForceMSAASamples` | int | `1`, `2`, `4` | Forces MSAA anti-aliasing samples for smoother edges at a GPU cost. |
 | `FIntFRMMaxGrassDistance` | int | `0` - `1000` | Maximum render distance for terrain grass. Set to `0` to disable grass. |
@@ -146,7 +146,7 @@ These are the 18 flags currently permitted in Roblox's allowlist, grouped by how
 
 ### Textures and VRAM
 
-| Flag Name | Type | Accepted Values | What It Does |
+| Flag name | Type | Accepted values | What it does |
 | :--- | :--- | :--- | :--- |
 | `DFFlagTextureQualityOverrideEnabled` | bool | `true` / `false` | Lets `DFIntTextureQualityOverride` control texture resolution. |
 | `DFIntTextureQualityOverride` | int | `0` - `3` | Sets texture quality (`0` = lowest, `3` = max). |
@@ -156,9 +156,9 @@ These are the 18 flags currently permitted in Roblox's allowlist, grouped by how
 
 ### UI and motion
 
-| Flag Name | Type | Accepted Values | What It Does |
+| Flag name | Type | Accepted values | What it does |
 | :--- | :--- | :--- | :--- |
-| `FIntGrassMovementReducedMotionFactor` | bool | `true` / `false` | Reduces grass sway animation. Sober's docs list `true`/`false` despite the `FInt` prefix. |
+| `FIntGrassMovementReducedMotionFactor` | int | `0` - `100` | Controls how much terrain grass sways (`0` stops grass movement completely). Sober's docs mistakenly list `bool` (`true`/`false`), but the engine parses this `FInt` as an integer. |
 
 ### Windows-only flags (ignored or irrelevant on Sober)
 
@@ -175,7 +175,7 @@ These three flags are on Roblox's global allowlist, but they don't apply to Sobe
 1. Launch any experience in Sober once so the file exists, then close Sober completely.
 2. Open `~/.var/app/org.vinegarhq.Sober/data/sober/appData/GlobalBasicSettings_13.xml`.
 3. Find `<int name="FramerateCap">60</int>`.
-4. Change `60` to your target framerate (`144`, `240`, etc.) or `0` to uncap it.
+4. Change `60` to your target framerate (`144`, `240`, etc.) or a high value like `999` to effectively uncap it. Don't set `0`; it can break Roblox's renderer or fall back to 60 FPS.
 5. Save the file and relaunch Sober.
 
 > [!NOTE]
@@ -233,16 +233,15 @@ If you're on a brand-new AMD or Intel GPU and Flathub's stable Mesa runtime lags
 
 ## Safety and anti-cheat
 
-Using allowlisted FastFlags in `config.json` is safe. Trying to bypass the allowlist carries a real ban risk under Hyperion (Byfron):
+Using allowlisted FastFlags in `config.json` is safe. Trying to bypass the allowlist is not: Hyperion (Byfron) flags that as exploiting and can ban your account.
 
-- **Don't tamper with `IxpSettings.json`:** Editing or marking cache files read-only triggers anti-tamper checks.
-- **Don't use memory editors or bypass tools:** Forcing disallowed flags into memory is detected as exploiting.
+Leave `IxpSettings.json` alone (editing or marking cache files read-only trips anti-tamper checks), and stay away from memory editors or bypass tools.
 
 ## Removed and blocked flags
 
 These flags show up in older guides, but Roblox removed them from the allowlist and Sober ignores them:
 
-| Flag | Why It's Deprecated |
+| Flag | Why it's deprecated |
 | :--- | :--- |
 | `DFIntTaskSchedulerTargetFps` | Removed. Edit `GlobalBasicSettings_13.xml` instead. |
 | `FFlagTaskSchedulerLimitTargetFpsTo2402` | Removed from the allowlist. |
@@ -254,7 +253,7 @@ These flags show up in older guides, but Roblox removed them from the allowlist 
 
 ## Sources
 
-Verified against live client data and official documentation as of **December 2026**:
+Verified against live client data and official documentation as of December 2026:
 
 - [Roblox DevForum: Allowlist for local client configuration via Fast Flags](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569)
 - [VinegarHQ Sober Configuration Reference](https://vinegarhq.org/Sober/Configuration/index.html)
